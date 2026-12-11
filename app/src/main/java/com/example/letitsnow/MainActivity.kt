@@ -569,6 +569,7 @@ class MainActivity : AppCompatActivity() {
                         title = {
                             Text(
                                 text = stringResource(R.string.dialog_welcome_title),
+                                color = Color(0xFFF8FAFC),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
                             )
@@ -576,6 +577,7 @@ class MainActivity : AppCompatActivity() {
                         text = {
                             Text(
                                 text = stringResource(R.string.dialog_welcome_text),
+                                color = Color(0xFFE2E8F0),
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp
                             )
@@ -611,10 +613,12 @@ class MainActivity : AppCompatActivity() {
                                     }
                                 }
                             ) {
-                                Text(stringResource(R.string.dialog_welcome_btn_in_app), color = Color(0xFF94A3B8))
+                                Text(stringResource(R.string.dialog_welcome_btn_in_app), color = Color(0xFFCBD5E1))
                             }
                         },
                         containerColor = Color(0xF20B132B),
+                        titleContentColor = Color(0xFFF8FAFC),
+                        textContentColor = Color(0xFFE2E8F0),
                         shape = RoundedCornerShape(20.dp)
                     )
                 }
@@ -642,6 +646,7 @@ class MainActivity : AppCompatActivity() {
                         title = {
                             Text(
                                 text = stringResource(R.string.dialog_overlay_rationale_title),
+                                color = Color(0xFFF8FAFC),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
                             )
@@ -649,6 +654,7 @@ class MainActivity : AppCompatActivity() {
                         text = {
                             Text(
                                 text = stringResource(R.string.dialog_overlay_rationale_text),
+                                color = Color(0xFFE2E8F0),
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp
                             )
@@ -685,10 +691,12 @@ class MainActivity : AppCompatActivity() {
                                     }
                                 }
                             ) {
-                                Text(stringResource(R.string.dialog_overlay_rationale_btn_cancel), color = Color(0xFF94A3B8))
+                                Text(stringResource(R.string.dialog_overlay_rationale_btn_cancel), color = Color(0xFFCBD5E1))
                             }
                         },
                         containerColor = Color(0xF20B132B),
+                        titleContentColor = Color(0xFFF8FAFC),
+                        textContentColor = Color(0xFFE2E8F0),
                         shape = RoundedCornerShape(20.dp)
                     )
                 }
@@ -702,6 +710,7 @@ class MainActivity : AppCompatActivity() {
                         title = {
                             Text(
                                 text = stringResource(R.string.dialog_overlay_denied_title),
+                                color = Color(0xFFF8FAFC),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
                             )
@@ -709,6 +718,7 @@ class MainActivity : AppCompatActivity() {
                         text = {
                             Text(
                                 text = stringResource(R.string.dialog_overlay_denied_text),
+                                color = Color(0xFFE2E8F0),
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp
                             )
@@ -734,10 +744,12 @@ class MainActivity : AppCompatActivity() {
                                     showOverlayPermissionDeniedDialog = false
                                 }
                             ) {
-                                Text(stringResource(R.string.dialog_overlay_denied_btn_ok), color = Color(0xFF94A3B8))
+                                Text(stringResource(R.string.dialog_overlay_denied_btn_ok), color = Color(0xFFCBD5E1))
                             }
                         },
                         containerColor = Color(0xF20B132B),
+                        titleContentColor = Color(0xFFF8FAFC),
+                        textContentColor = Color(0xFFE2E8F0),
                         shape = RoundedCornerShape(20.dp)
                     )
                 }
@@ -760,6 +772,7 @@ class MainActivity : AppCompatActivity() {
                         title = {
                             Text(
                                 text = stringResource(R.string.dialog_notification_rationale_title),
+                                color = Color(0xFFF8FAFC),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
                             )
@@ -767,6 +780,7 @@ class MainActivity : AppCompatActivity() {
                         text = {
                             Text(
                                 text = stringResource(R.string.dialog_notification_rationale_text),
+                                color = Color(0xFFE2E8F0),
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp
                             )
@@ -797,10 +811,12 @@ class MainActivity : AppCompatActivity() {
                                     launchOverlayServiceDirectly()
                                 }
                             ) {
-                                Text(stringResource(R.string.dialog_notification_rationale_btn_not_now), color = Color(0xFF94A3B8))
+                                Text(stringResource(R.string.dialog_notification_rationale_btn_not_now), color = Color(0xFFCBD5E1))
                             }
                         },
                         containerColor = Color(0xF20B132B),
+                        titleContentColor = Color(0xFFF8FAFC),
+                        textContentColor = Color(0xFFE2E8F0),
                         shape = RoundedCornerShape(20.dp)
                     )
                 }
