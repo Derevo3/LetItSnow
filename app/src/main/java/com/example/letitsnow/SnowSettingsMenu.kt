@@ -123,6 +123,9 @@ fun SnowSettingsMenu(
     var sparklesCount by remember(settings.sparklesCount) { mutableIntStateOf(settings.sparklesCount) }
     var sparklesSize by remember(settings.sparklesSize) { mutableFloatStateOf(settings.sparklesSize) }
 
+    var decoration by remember(settings.vignette) { mutableStateOf(settings.vignette) }
+    var preview by remember { mutableStateOf(false) }
+    val menuScroll = rememberScrollState()
     var isPresetsExpanded by rememberSaveable(isOpen) { mutableStateOf(false) }
     var isSnowflakesExpanded by rememberSaveable(isOpen) { mutableStateOf(false) }
     var isSnowbankExpanded by rememberSaveable(isOpen) { mutableStateOf(false) }
@@ -131,6 +134,7 @@ fun SnowSettingsMenu(
 
     fun buildCurrentSettings(): SnowSettings {
         return settings.copy(
+            vignette = decoration,
             fallSpeed = fallSpeed,
             intensity = intensity,
             snowbankHeight = snowbankHeight,
@@ -193,7 +197,19 @@ fun SnowSettingsMenu(
     }
 
     BackHandler {
-        handleDismiss()
+        if (preview) preview = false else handleDismiss()
+    }
+    if (preview) {
+        Box(Modifier.fillMaxSize().clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null
+        ) { preview = false }) {
+            Text(stringResource(R.string.vg_return), color = Color.White,
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                    .padding(bottom = 28.dp).background(Color(0xBB0B132B), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 10.dp))
+        }
+        return
     }
 
     val isScarlet = settings.colorTheme == SnowColorTheme.SCARLET
@@ -266,7 +282,7 @@ fun SnowSettingsMenu(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(menuScroll)
                         .padding(horizontal = 20.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -385,7 +401,7 @@ fun SnowSettingsMenu(
                                             isSnowbankEnabled = true,
                                             snowbankStyle = SnowbankStyle.SMOOTH_HILLS,
                                             isVignetteEnabled = true,
-                                            vignetteStyle = VignetteStyle.EVERGREEN
+                                            vignetteStyle = VignetteStyle.FROST_PATTERNS
                                         )
                                         applyPreset(updated)
                                     }
@@ -1086,121 +1102,22 @@ fun SnowSettingsMenu(
                                     )
                                 }
 
-                                // 1. Выбор стиля виньетки
-                                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.settings_vignette_style_label),
-                                            color = Color(0xFFE2E8F0),
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Text(
-                                            text = stringResource(settings.vignetteStyle.titleRes),
-                                            color = primaryAccent,
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        VignetteStyle.entries.forEach { style ->
-                                            val isSelected = settings.vignetteStyle == style
-                                            val btnBg = if (isSelected) activeBgColor else Color(0x331E293B)
-                                            val btnBorder = if (isSelected) primaryAccent else Color(0x2264748B)
-
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .background(btnBg, RoundedCornerShape(10.dp))
-                                                    .border(1.dp, btnBorder, RoundedCornerShape(10.dp))
-                                                    .clickable {
-                                                        val updated = buildCurrentSettings().copy(vignetteStyle = style)
-                                                        onSettingsChanged(updated)
-                                                        onSaveSettings(updated)
-                                                    }
-                                                    .padding(vertical = 10.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(
-                                                    text = stringResource(style.titleRes),
-                                                    color = if (isSelected) Color.White else Color(0xFFCBD5E1),
-                                                    fontSize = 12.sp,
-                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                    maxLines = 1
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    Text(
-                                        text = stringResource(settings.vignetteStyle.descriptionRes),
-                                        color = Color(0xFF94A3B8),
-                                        fontSize = 12.sp
-                                    )
-                                }
-
-                                // 3. Выбор размера виньетки (для стиля «Узоры»)
-                                AnimatedVisibility(visible = settings.vignetteStyle == VignetteStyle.FROST_PATTERNS) {
-                                    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.settings_vignette_size_label),
-                                                color = Color(0xFFE2E8F0),
-                                                fontSize = 14.sp,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                            Text(
-                                                text = stringResource(settings.vignetteSize.titleRes),
-                                                color = primaryAccent,
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
-
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            VignetteSize.entries.forEach { size ->
-                                                val isSelected = settings.vignetteSize == size
-                                                val btnBg = if (isSelected) activeBgColor else Color(0x331E293B)
-                                                val btnBorder = if (isSelected) primaryAccent else Color(0x2264748B)
-
-                                                Box(
-                                                    modifier = Modifier
-                                                        .weight(1f)
-                                                        .background(btnBg, RoundedCornerShape(10.dp))
-                                                        .border(1.dp, btnBorder, RoundedCornerShape(10.dp))
-                                                        .clickable {
-                                                            val updated = buildCurrentSettings().copy(vignetteSize = size)
-                                                            onSettingsChanged(updated)
-                                                            onSaveSettings(updated)
-                                                        }
-                                                        .padding(vertical = 10.dp),
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Text(
-                                                        text = stringResource(size.titleRes),
-                                                        color = if (isSelected) Color.White else Color(0xFFCBD5E1),
-                                                        fontSize = 12.sp,
-                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                        maxLines = 1
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                VignetteControls(
+                                    style = settings.vignetteStyle,
+                                    options = decoration,
+                                    enabled = settings.isVignetteEnabled,
+                                    selectStyle = { onSaveSettings(buildCurrentSettings().copy(vignetteStyle = it)) },
+                                    change = {
+                                        decoration = it
+                                        onSettingsChanged(buildCurrentSettings())
+                                    },
+                                    save = {
+                                        decoration = it
+                                        onSaveSettings(buildCurrentSettings())
+                                    },
+                                    finish = { onSaveSettings(buildCurrentSettings()) },
+                                    preview = { preview = true }
+                                )
                             }
                         }
                     }

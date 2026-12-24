@@ -124,33 +124,21 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun vignette_options_and_drawables_areValid() {
-        assertEquals(3, VignetteStyle.entries.size)
+    fun vignette_options_and_legacy_sizes_areValid() {
+        assertEquals(4, VignetteStyle.entries.size)
         assertEquals(2, VignetteSize.entries.size)
 
         assertEquals("Узоры", VignetteStyle.FROST_PATTERNS.title)
         assertEquals("Гирлянда", VignetteStyle.CHRISTMAS_LIGHTS.title)
-        assertEquals("Ветки ели", VignetteStyle.EVERGREEN.title)
+        assertEquals(VignetteStyle.FROST_PATTERNS, VignetteStyle.fromSavedName("EVERGREEN"))
+        VignetteStyle.entries.forEach { assertEquals(it, VignetteStyle.fromSavedName(it.name)) }
 
         assertEquals("Маленькая", VignetteSize.SMALL.title)
         assertEquals("Средняя", VignetteSize.MEDIUM.title)
 
-        assertEquals(
-            R.drawable.frost_patterns_small,
-            SnowVignette.getDrawableRes(VignetteStyle.FROST_PATTERNS, VignetteSize.SMALL)
-        )
-        assertEquals(
-            R.drawable.frost_patterns_medium,
-            SnowVignette.getDrawableRes(VignetteStyle.FROST_PATTERNS, VignetteSize.MEDIUM)
-        )
-        assertEquals(
-            R.drawable.christmas_lights,
-            SnowVignette.getDrawableRes(VignetteStyle.CHRISTMAS_LIGHTS)
-        )
-        assertEquals(
-            R.drawable.evergreen_border,
-            SnowVignette.getDrawableRes(VignetteStyle.EVERGREEN)
-        )
+        assertEquals("Неон", VignetteStyle.NEON.title)
+        assertEquals("Сияние", VignetteStyle.AURORA.title)
+        assertEquals(4, VignetteStyle.entries.map { it.titleRes }.distinct().size)
     }
 
     @Test

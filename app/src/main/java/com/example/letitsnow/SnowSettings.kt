@@ -144,12 +144,12 @@ enum class VignetteStyle(
         R.string.vignette_style_lights_title,
         R.string.vignette_style_lights_desc
     ),
-    EVERGREEN(
-        "Ветки ели",
-        "Хвойные еловые ветви",
-        R.string.vignette_style_evergreen_title,
-        R.string.vignette_style_evergreen_desc
-    )
+    NEON("Неон", "Световая лента", R.string.vg_neon, R.string.vg_neon_desc),
+    AURORA("Сияние", "Северное сияние", R.string.vg_aurora, R.string.vg_aurora_desc);
+
+    companion object {
+        fun fromSavedName(name: String) = entries.firstOrNull { it.name == name } ?: FROST_PATTERNS
+    }
 }
 
 /**
@@ -187,6 +187,7 @@ data class SnowSettings(
     val isVignetteEnabled: Boolean = false,
     val vignetteStyle: VignetteStyle = VignetteStyle.FROST_PATTERNS,
     val vignetteSize: VignetteSize = VignetteSize.SMALL,
+    val vignette: VignetteOptions = VignetteOptions(),
     val isTiltWindEnabled: Boolean = true,
     val isSpecialAnimationsEnabled: Boolean = true,
     val useDetailedGraphics: Boolean = true,
@@ -313,11 +314,7 @@ class SnowSettingsRepository(private val context: Context) {
 
             val isVignetteEnabled = preferences.getSafe(PreferencesKeys.IS_VIGNETTE_ENABLED, false)
             val vigStyleName = preferences.getSafe(PreferencesKeys.VIGNETTE_STYLE, VignetteStyle.FROST_PATTERNS.name)
-            val vignetteStyle = try {
-                VignetteStyle.valueOf(vigStyleName)
-            } catch (_: IllegalArgumentException) {
-                VignetteStyle.FROST_PATTERNS
-            }
+            val vignetteStyle = VignetteStyle.fromSavedName(vigStyleName)
             val vigSizeName = preferences.getSafe(PreferencesKeys.VIGNETTE_SIZE, VignetteSize.SMALL.name)
             val vignetteSize = try {
                 VignetteSize.valueOf(vigSizeName)
@@ -353,6 +350,7 @@ class SnowSettingsRepository(private val context: Context) {
                 isVignetteEnabled = isVignetteEnabled,
                 vignetteStyle = vignetteStyle,
                 vignetteSize = vignetteSize,
+                vignette = VignettePreferences.read(preferences, vignetteSize),
                 isTiltWindEnabled = isTiltWindEnabled,
                 isSpecialAnimationsEnabled = isSpecialAnimationsEnabled,
                 useDetailedGraphics = useDetailedGraphics,
@@ -382,7 +380,8 @@ class SnowSettingsRepository(private val context: Context) {
             preferences[PreferencesKeys.SNOWBANK_STYLE] = settings.snowbankStyle.name
             preferences[PreferencesKeys.IS_VIGNETTE_ENABLED] = settings.isVignetteEnabled
             preferences[PreferencesKeys.VIGNETTE_STYLE] = settings.vignetteStyle.name
-            preferences[PreferencesKeys.VIGNETTE_SIZE] = settings.vignetteSize.name
+            VignettePreferences.write(preferences, settings.vignette)
+            preferences[PreferencesKeys.VIGNETTE_SIZE] = if (settings.vignette.frost.coverage >= 55) VignetteSize.MEDIUM.name else VignetteSize.SMALL.name
             preferences[PreferencesKeys.IS_TILT_WIND_ENABLED] = settings.isTiltWindEnabled
             preferences[PreferencesKeys.IS_SPECIAL_ANIMATIONS_ENABLED] = settings.isSpecialAnimationsEnabled
             preferences[PreferencesKeys.IS_FIRST_LAUNCH_COMPLETED] = settings.isFirstLaunchCompleted

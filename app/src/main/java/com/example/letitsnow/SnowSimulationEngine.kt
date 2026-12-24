@@ -390,19 +390,9 @@ object SnowSimulationEngine {
             }
         }
 
-        // 6. Отрисовка морозной виньетки по краям экрана (слой 6)
+        // 6. Виньетка поверх снега
         if (currentSettings.isVignetteEnabled) {
-            val r = res ?: resources
-            if (r != null) {
-                vignette.draw(
-                    canvas = canvas,
-                    resources = r,
-                    style = currentSettings.vignetteStyle,
-                    size = currentSettings.vignetteSize,
-                    theme = theme,
-                    frameTimeNanos = lastUpdateNanos
-                )
-            }
+            vignette.draw(canvas, currentSettings, lastUpdateNanos)
         } else {
             vignette.clear()
         }
