@@ -14,3 +14,10 @@
 .cxx
 local.properties
 app/release/app-release.aab
+
+# Local chat exports and promotional materials (including promo/chat)
+/chat/
+/promo/
+
+# Previous local working copy
+/LetItSnow-work/

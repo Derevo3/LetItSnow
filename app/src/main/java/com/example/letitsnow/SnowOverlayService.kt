@@ -28,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -52,6 +53,18 @@ class SnowOverlayService : Service() {
 
         var isRunning: Boolean = false
             private set
+
+        // The activity already draws snow behind its controls. Count visible instances
+        // so overlapping activities cannot re-enable the system overlay too early.
+        private val visiblePreviews = MutableStateFlow(0)
+
+        fun onPreviewStarted() {
+            visiblePreviews.value++
+        }
+
+        fun onPreviewStopped() {
+            visiblePreviews.value--
+        }
 
         fun start(context: Context) {
             val intent = Intent(context, SnowOverlayService::class.java).apply {
@@ -84,22 +97,31 @@ class SnowOverlayService : Service() {
         return km?.isKeyguardLocked == true
     }
 
+    private var screenAllowsOverlay = false
+
+    private fun updateOverlayVisibility() {
+        if (!::snowView.isInitialized) return
+        if (screenAllowsOverlay && visiblePreviews.value == 0) {
+            snowView.visibility = View.VISIBLE
+            snowView.start()
+        } else {
+            snowView.visibility = View.GONE
+            snowView.pause()
+        }
+    }
+
     private fun showOverlay() {
         unlockCheckJob?.cancel()
         unlockCheckJob = null
-        if (::snowView.isInitialized) {
-            snowView.visibility = View.VISIBLE
-            snowView.start()
-        }
+        screenAllowsOverlay = true
+        updateOverlayVisibility()
     }
 
     private fun hideOverlay() {
         unlockCheckJob?.cancel()
         unlockCheckJob = null
-        if (::snowView.isInitialized) {
-            snowView.visibility = View.GONE
-            snowView.pause()
-        }
+        screenAllowsOverlay = false
+        updateOverlayVisibility()
     }
 
     private val screenReceiver = object : BroadcastReceiver() {
@@ -153,6 +175,9 @@ class SnowOverlayService : Service() {
         startAsForeground()
 
         initOverlayView()
+        serviceScope.launch(Dispatchers.Main.immediate) {
+            visiblePreviews.collect { updateOverlayVisibility() }
+        }
         registerScreenReceiver()
         observeSettings()
     }
@@ -187,6 +212,7 @@ class SnowOverlayService : Service() {
     private fun initOverlayView() {
         snowView = SnowView(this).apply {
             isOverlayMode = true
+            visibility = View.GONE
         }
 
         val (realW, realH) = getRealScreenSize()

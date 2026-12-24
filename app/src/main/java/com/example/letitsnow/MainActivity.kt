@@ -108,6 +108,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var settingsRepository: SnowSettingsRepository
     private lateinit var snowViewModel: SnowViewModel
 
+    override fun onStart() {
+        super.onStart()
+        SnowOverlayService.onPreviewStarted()
+    }
+
+    override fun onStop() {
+        SnowOverlayService.onPreviewStopped()
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
